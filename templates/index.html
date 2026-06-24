@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Reasoning System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="logo-text">Smart<span class="logo-accent">Reason</span></span>
+      </div>
+      <div class="header-right">
+        <button class="history-toggle-btn" onclick="toggleHistory()" title="View history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          History
+        </button>
+        <div class="header-badge">
+          <span class="pulse-dot"></span>
+          <span>Groq Powered</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- History Drawer -->
+  <div class="history-drawer" id="historyDrawer">
+    <div class="history-header">
+      <span>📜 Session History</span>
+      <button class="close-history" onclick="toggleHistory()">✕</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">No sessions yet. Ask something!</div>
+    </div>
+  </div>
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleHistory()"></div>
+
+  <main class="main">
+
+    <!-- LEFT: Input Panel -->
+    <section class="input-panel">
+      <div class="panel-header">
+        <h2>Ask Anything</h2>
+        <p class="panel-subtitle">A concept, a doubt, a career question, a coding problem — ask it all. We'll make sure you truly understand.</p>
+      </div>
+
+      <div class="textarea-wrapper">
+        <textarea id="problem" class="problem-input"
+          placeholder="e.g. What is gradient descent and why does it work? OR I'm confused about my career path. OR What is backpropagation?"
+          rows="6"></textarea>
+        <div class="char-count" id="charCount">0 / 2000</div>
+      </div>
+
+      <div class="section-label">Category</div>
+      <div class="cat-grid">
+        <button type="button" class="cat-btn active" data-cat="DSA / Coding"><span class="cat-icon">💻</span><span class="cat-name">DSA / Coding</span></button>
+        <button type="button" class="cat-btn" data-cat="ML Concepts"><span class="cat-icon">🤖</span><span class="cat-name">ML Concepts</span></button>
+        <button type="button" class="cat-btn" data-cat="Career Advice"><span class="cat-icon">🎯</span><span class="cat-name">Career Advice</span></button>
+        <button type="button" class="cat-btn" data-cat="Study Help"><span class="cat-icon">📚</span><span class="cat-name">Study Help</span></button>
+        <button type="button" class="cat-btn" data-cat="Interview Prep"><span class="cat-icon">🎤</span><span class="cat-name">Interview Prep</span></button>
+        <button type="button" class="cat-btn" data-cat="Motivation"><span class="cat-icon">🔥</span><span class="cat-name">Motivation</span></button>
+        <button type="button" class="cat-btn" data-cat="General Knowledge"><span class="cat-icon">🌍</span><span class="cat-name">General Knowledge</span></button>
+        <button type="button" class="cat-btn" data-cat="General Questions"><span class="cat-icon">💬</span><span class="cat-name">General Questions</span></button>
+      </div>
+
+      <div class="section-label" style="margin-top:1rem;">Depth</div>
+      <div class="difficulty-pills">
+        <label class="diff-pill easy"><input type="radio" name="difficulty" value="Simple"> Simple</label>
+        <label class="diff-pill medium active-medium"><input type="radio" name="difficulty" value="Detailed" checked> Detailed</label>
+        <label class="diff-pill hard"><input type="radio" name="difficulty" value="Expert"> Expert</label>
+      </div>
+
+      <button class="solve-btn" id="solveBtn" onclick="startAnalysis()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        </svg>
+        Understand This
+      </button>
+
+      <!-- Pipeline -->
+      <div class="pipeline">
+        <div class="pipeline-title">3-Agent Reasoning Pipeline</div>
+        <div class="pipeline-steps">
+          <div class="pipeline-step" id="step-clarity">
+            <div class="step-icon clarity-icon">🔍</div>
+            <div class="step-info">
+              <span class="step-name">Clarity Agent</span>
+              <span class="step-desc">Cuts through confusion, finds the real question</span>
+            </div>
+            <div class="step-status" id="status-clarity">—</div>
+          </div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="pipeline-step" id="step-teacher">
+            <div class="step-icon teacher-icon">📖</div>
+            <div class="step-info">
+              <span class="step-name">Teacher Agent</span>
+              <span class="step-desc">Explains deeply with examples & analogies</span>
+            </div>
+            <div class="step-status" id="status-teacher">—</div>
+          </div>
+          <div class="pipeline-arrow">↓</div>
+          <div class="pipeline-step" id="step-coach">
+            <div class="step-icon coach-icon">🚀</div>
+            <div class="step-info">
+              <span class="step-name">Coach Agent</span>
+              <span class="step-desc">Tests understanding & builds your confidence</span>
+            </div>
+            <div class="step-status" id="status-coach">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Output Panel -->
+    <section class="output-panel" id="outputPanel">
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">✨</div>
+        <h3>Your Personal Reasoning Engine</h3>
+        <p>Ask anything — a concept you can't grasp, a career doubt, a coding problem, or something you want to truly understand.</p>
+        <div class="example-chips">
+          <span class="chip" onclick="fillExample(this)">What is gradient descent?</span>
+          <span class="chip" onclick="fillExample(this)">How do I prepare for product-based companies?</span>
+          <span class="chip" onclick="fillExample(this)">Find two numbers in array that sum to target</span>
+          <span class="chip" onclick="fillExample(this)">I feel lost in my final year. What should I do?</span>
+          <span class="chip" onclick="fillExample(this)">What is attention mechanism in transformers?</span>
+        </div>
+      </div>
+
+      <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+        <div class="loading-card">
+          <div class="loading-orb"></div>
+          <div class="loading-text" id="loadingText">🔍 Analyzing your question...</div>
+          <div class="loading-sub">Usually takes 5–10 seconds</div>
+          <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+        </div>
+      </div>
+
+      <div class="error-banner" id="errorBanner" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errorText"></span>
+      </div>
+
+      <!-- Share bar — shown after completion -->
+      <div class="share-bar" id="shareBar" style="display:none;">
+        <div class="share-bar-left">
+          <span class="share-bar-icon">🔗</span>
+          <span class="share-bar-text">Session saved! Share this explanation:</span>
+        </div>
+        <div class="share-bar-right">
+          <input class="share-url" id="shareUrl" readonly onclick="this.select()"/>
+          <button class="share-copy-btn" id="shareCopyBtn" onclick="copyShareUrl()">Copy Link</button>
+        </div>
+      </div>
+
+      <div id="results" style="display:none;">
+
+        <div class="result-block" id="block-clarity" style="display:none;">
+          <div class="block-header clarity-header">
+            <div class="block-badge clarity-badge">🔍 Clarity Agent</div>
+            <span class="block-status" id="bstatus-clarity">
+              <span class="block-thinking"><span class="dot-pulse"></span> Thinking...</span>
+            </span>
+          </div>
+          <div class="block-body" id="bbody-clarity"></div>
+        </div>
+
+        <div class="result-block" id="block-teacher" style="display:none;">
+          <div class="block-header teacher-header">
+            <div class="block-badge teacher-badge">📖 Teacher Agent</div>
+            <span class="block-status" id="bstatus-teacher">
+              <span class="block-thinking"><span class="dot-pulse"></span> Thinking...</span>
+            </span>
+          </div>
+          <div class="block-body" id="bbody-teacher"></div>
+        </div>
+
+        <div class="result-block" id="block-coach" style="display:none;">
+          <div class="block-header coach-header">
+            <div class="block-badge coach-badge">🚀 Coach Agent</div>
+            <span class="block-status" id="bstatus-coach">
+              <span class="block-thinking"><span class="dot-pulse"></span> Thinking...</span>
+            </span>
+          </div>
+          <div class="block-body" id="bbody-coach"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let category  = 'DSA / Coding';
+    let progTimer = null;
+    let currentSessionId = null;
+
+    // Textarea
+    const ta = document.getElementById('problem');
+    const cc = document.getElementById('charCount');
+    ta.addEventListener('input', () => {
+      const len = ta.value.length;
+      cc.textContent = `${len} / 2000`;
+      cc.style.color = len > 1800 ? 'var(--red)' : 'var(--muted)';
+    });
+
+    // Categories
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        category = btn.dataset.cat;
+      });
+    });
+
+    // Difficulty
+    document.querySelectorAll('.diff-pill input').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.querySelectorAll('.diff-pill').forEach(p => p.classList.remove('active-easy','active-medium','active-hard'));
+        const map = { Simple: 'active-easy', Detailed: 'active-medium', Expert: 'active-hard' };
+        radio.closest('.diff-pill').classList.add(map[radio.value]);
+      });
+    });
+
+    // Example chips
+    function fillExample(el) {
+      ta.value = el.textContent;
+      cc.textContent = `${ta.value.length} / 2000`;
+      ta.focus();
+    }
+
+    // Pipeline
+    function setStep(name, state) {
+      const step   = document.getElementById(`step-${name}`);
+      const status = document.getElementById(`status-${name}`);
+      step.classList.remove('active','done');
+      if (state === 'active') { step.classList.add('active'); status.textContent = '⏳'; }
+      if (state === 'done')   { step.classList.add('done');   status.textContent = '✓'; }
+      if (state === 'idle')   { status.textContent = '—'; }
+    }
+
+    function setBlockThinking(agent) {
+      document.getElementById(`block-${agent}`).style.display = '';
+      document.getElementById(`bstatus-${agent}`).innerHTML =
+        '<span class="block-thinking"><span class="dot-pulse"></span> Thinking...</span>';
+    }
+
+    function setBlockDone(agent, html) {
+      document.getElementById(`bbody-${agent}`).innerHTML = html;
+      document.getElementById(`bstatus-${agent}`).innerHTML = '<span class="block-done">✓ Done</span>';
+      addCopyButtons(document.getElementById(`block-${agent}`));
+    }
+
+    function addCopyButtons(container) {
+      container.querySelectorAll('pre').forEach(pre => {
+        if (pre.querySelector('.copy-btn')) return;
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copy';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(pre.querySelector('code')?.innerText || pre.innerText);
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = 'Copy', 1800);
+        };
+        pre.style.position = 'relative';
+        pre.appendChild(btn);
+      });
+    }
+
+    // Progress
+    const PHASES = [
+      { text: '🔍 Clarity agent is reading your question...', pct: 18 },
+      { text: '🔍 Finding the real confusion behind it...', pct: 32 },
+      { text: '📖 Teacher agent is crafting an explanation...', pct: 50 },
+      { text: '📖 Adding examples and analogies...', pct: 65 },
+      { text: '🚀 Coach agent is building your confidence...', pct: 80 },
+      { text: '🚀 Preparing your understanding check...', pct: 92 },
+    ];
+    let phaseIdx = 0;
+
+    function startProgress() {
+      phaseIdx = 0;
+      setProgress(PHASES[0].text, PHASES[0].pct);
+      progTimer = setInterval(() => {
+        phaseIdx = Math.min(phaseIdx + 1, PHASES.length - 1);
+        setProgress(PHASES[phaseIdx].text, PHASES[phaseIdx].pct);
+      }, 4000);
+    }
+
+    function setProgress(text, pct) {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingFill').style.width = pct + '%';
+    }
+
+    function stopProgress() {
+      clearInterval(progTimer);
+      setProgress('✅ All done! Your understanding is ready.', 100);
+    }
+
+    function resetUI() {
+      ['clarity','teacher','coach'].forEach(a => {
+        setStep(a, 'idle');
+        document.getElementById(`block-${a}`).style.display = 'none';
+        document.getElementById(`bbody-${a}`).innerHTML = '';
+      });
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('emptyState').style.display = '';
+      document.getElementById('errorBanner').style.display = 'none';
+      document.getElementById('loadingOverlay').style.display = 'none';
+      document.getElementById('shareBar').style.display = 'none';
+      currentSessionId = null;
+    }
+
+    // ── Main streaming ───────────────────────────────────────
+    function startAnalysis() {
+      const problem    = ta.value.trim();
+      const difficulty = document.querySelector('input[name="difficulty"]:checked')?.value || 'Detailed';
+      if (!problem) { ta.focus(); return; }
+
+      resetUI();
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      document.getElementById('results').style.display = '';
+      startProgress();
+
+      const btn = document.getElementById('solveBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Reasoning...';
+
+      const formData = new FormData();
+      formData.append('problem', problem);
+      formData.append('category', category);
+      formData.append('difficulty', difficulty);
+
+      fetch('/stream', { method: 'POST', body: formData })
+        .then(res => {
+          const reader  = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          function pump() {
+            reader.read().then(({ done, value }) => {
+              if (done) { finishUp(); return; }
+              buffer += decoder.decode(value, { stream: true });
+              const parts = buffer.split('\n\n');
+              buffer = parts.pop();
+              parts.forEach(chunk => handleChunk(chunk));
+              pump();
+            });
+          }
+          pump();
+        })
+        .catch(err => showError('Network error: ' + err.message));
+    }
+
+    function handleChunk(chunk) {
+      const eventMatch = chunk.match(/^event: (\w+)/m);
+      const dataMatch  = chunk.match(/^data: (.+)/m);
+      if (!eventMatch || !dataMatch) return;
+      const event = eventMatch[1];
+      let data;
+      try { data = JSON.parse(dataMatch[1]); } catch { return; }
+
+      if (event === 'agent_start') {
+        setStep(data.agent, 'active');
+        setBlockThinking(data.agent);
+        document.getElementById('loadingOverlay').style.display = 'none';
+      }
+      if (event === 'agent_done') {
+        setStep(data.agent, 'done');
+        setBlockDone(data.agent, data.html);
+      }
+      if (event === 'error') { showError(data.message); }
+      if (event === 'complete') {
+        currentSessionId = data.session_id;
+        showShareBar(data.session_id);
+        refreshHistory();
+        finishUp();
+      }
+    }
+
+    function finishUp() {
+      stopProgress();
+      document.getElementById('loadingOverlay').style.display = 'none';
+      const btn = document.getElementById('solveBtn');
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg> Understand This`;
+    }
+
+    function showError(msg) {
+      document.getElementById('loadingOverlay').style.display = 'none';
+      document.getElementById('errorBanner').style.display = 'flex';
+      document.getElementById('errorText').textContent = msg;
+      finishUp();
+    }
+
+    // ── Share ────────────────────────────────────────────────
+    function showShareBar(sessionId) {
+      const url = `${window.location.origin}/share/${sessionId}`;
+      document.getElementById('shareUrl').value = url;
+      document.getElementById('shareBar').style.display = 'flex';
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById('shareUrl');
+      navigator.clipboard.writeText(input.value);
+      const btn = document.getElementById('shareCopyBtn');
+      btn.textContent = '✓ Copied!';
+      btn.style.background = 'var(--green)';
+      setTimeout(() => {
+        btn.textContent = 'Copy Link';
+        btn.style.background = '';
+      }, 2000);
+    }
+
+    // ── History Drawer ───────────────────────────────────────
+    function toggleHistory() {
+      const drawer  = document.getElementById('historyDrawer');
+      const overlay = document.getElementById('drawerOverlay');
+      const isOpen  = drawer.classList.contains('open');
+      drawer.classList.toggle('open', !isOpen);
+      overlay.classList.toggle('visible', !isOpen);
+      if (!isOpen) refreshHistory();
+    }
+
+    function refreshHistory() {
+      fetch('/history')
+        .then(r => r.json())
+        .then(data => {
+          const list = document.getElementById('historyList');
+          if (!data.length) {
+            list.innerHTML = '<div class="history-empty">No sessions yet. Ask something!</div>';
+            return;
+          }
+          list.innerHTML = data.map(s => `
+            <div class="history-item" onclick="loadSession('${s.id}')">
+              <div class="history-cat">${getCatEmoji(s.category)} ${s.category}</div>
+              <div class="history-q">${s.problem}</div>
+              <div class="history-time">${s.timestamp}</div>
+            </div>
+          `).join('');
+        });
+    }
+
+    function getCatEmoji(cat) {
+      const map = {
+        'DSA / Coding': '💻', 'ML Concepts': '🤖', 'Career Advice': '🎯',
+        'Study Help': '📚', 'Interview Prep': '🎤', 'Motivation': '🔥',
+        'General Knowledge': '🌍', 'General Questions': '💬'
+      };
+      return map[cat] || '💡';
+    }
+
+    function loadSession(sessionId) {
+      fetch(`/session/${sessionId}`)
+        .then(r => r.json())
+        .then(s => {
+          if (s.error) return;
+
+          // Reset UI
+          ['clarity','teacher','coach'].forEach(a => {
+            setStep(a, 'done');
+            document.getElementById(`block-${a}`).style.display = '';
+            document.getElementById(`bstatus-${a}`).innerHTML = '<span class="block-done">✓ Done</span>';
+            document.getElementById(`bbody-${a}`).innerHTML = s.results[a] || '';
+            addCopyButtons(document.getElementById(`block-${a}`));
+          });
+          document.getElementById('emptyState').style.display = 'none';
+          document.getElementById('errorBanner').style.display = 'none';
+          document.getElementById('loadingOverlay').style.display = 'none';
+          document.getElementById('results').style.display = '';
+          ta.value = s.problem;
+          cc.textContent = `${s.problem.length} / 2000`;
+          showShareBar(sessionId);
+          toggleHistory();
+        });
+    }
+  </script>
+</body>
+</html>

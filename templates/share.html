@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ session.problem[:60] }} — SmartReason</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .share-page { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .share-question {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .share-question-label { font-size: 0.75rem; font-weight: 600; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+    .share-question-text { font-family: var(--display); font-size: 1.1rem; font-weight: 600; color: var(--text); }
+    .share-meta { display: flex; gap: 12px; margin-top: 8px; }
+    .share-meta-tag { font-size: 0.78rem; color: var(--muted); background: var(--surface2); border: 1px solid var(--border2); border-radius: 999px; padding: 2px 10px; font-family: var(--display); }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--indigo); font-size: 0.85rem; font-family: var(--display); font-weight: 500; text-decoration: none; margin-bottom: 1.5rem; }
+    .back-link:hover { opacity: 0.8; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="logo-text">Smart<span class="logo-accent">Reason</span></span>
+      </div>
+      <div class="header-badge">
+        <span class="pulse-dot"></span>
+        <span>Groq Powered</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="share-page">
+    <a class="back-link" href="/">← Ask your own question</a>
+
+    <div class="share-question">
+      <div class="share-question-label">Question</div>
+      <div class="share-question-text">{{ session.problem }}</div>
+      <div class="share-meta">
+        <span class="share-meta-tag">{{ session.category }}</span>
+        <span class="share-meta-tag">{{ session.timestamp }}</span>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="block-header clarity-header">
+        <div class="block-badge clarity-badge">🔍 Clarity Agent</div>
+        <span class="block-done">✓ Done</span>
+      </div>
+      <div class="block-body">{{ session.results.clarity | safe }}</div>
+    </div>
+
+    <div class="result-block">
+      <div class="block-header teacher-header">
+        <div class="block-badge teacher-badge">📖 Teacher Agent</div>
+        <span class="block-done">✓ Done</span>
+      </div>
+      <div class="block-body">{{ session.results.teacher | safe }}</div>
+    </div>
+
+    <div class="result-block">
+      <div class="block-header coach-header">
+        <div class="block-badge coach-badge">🚀 Coach Agent</div>
+        <span class="block-done">✓ Done</span>
+      </div>
+      <div class="block-body">{{ session.results.coach | safe }}</div>
+    </div>
+
+  </div>
+</body>
+</html>

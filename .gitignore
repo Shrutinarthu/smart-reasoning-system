@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+backup_app.py
+test_gemini.py
