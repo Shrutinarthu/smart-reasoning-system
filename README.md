@@ -117,7 +117,7 @@ echo "GROQ_API_KEY=your_groq_api_key_here" > .env
 python app.py
 ```
 
-Open `http://127.0.0.1:5000](https://smart-reasoning-system.onrender.com` in your browser.
+Open `https://smart-reasoning-system.onrender.com` in your browser.
 
 ---
 
